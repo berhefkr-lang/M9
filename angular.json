@@ -10,7 +10,12 @@
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
+<<<<<<< Updated upstream
           "style": "scss"
+=======
+          "style": "scss",
+          "type": "component"
+>>>>>>> Stashed changes
         }
       },
       "root": "",
