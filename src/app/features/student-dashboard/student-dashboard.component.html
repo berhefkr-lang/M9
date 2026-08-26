@@ -1,0 +1,146 @@
+<div class="min-h-screen bg-slate-100/80 p-6 md:p-10">
+  <!-- Header / Student Summary Card -->
+  <header class="mb-8 rounded-2xl bg-white p-6 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">Student Dashboard</h1>
+      <p class="text-slate-500 font-medium">Welcome back, {{ studentName() }}!</p>
+    </div>
+    
+    <div class="flex items-center gap-4">
+      <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl px-4 py-2">
+        <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider block">Earned Credits</span>
+        <span class="text-xl font-bold text-indigo-950">{{ earnedCredits() }}</span>
+      </div>
+
+      <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl px-4 py-2">
+        <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider block">Status</span>
+        <span class="text-sm font-bold text-emerald-950">{{ graduationStatus() }}</span>
+      </div>
+    </div>
+  </header>
+
+<!-- Course Catalog -->
+<section>
+  <!-- Section Header -->
+  <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h2 class="text-xl font-bold text-slate-800">Course Catalog</h2>
+      <p class="text-sm font-medium text-slate-500">
+        Explore available courses and enroll in your next class.
+      </p>
+    </div>
+
+    <div class="rounded-xl bg-white border border-slate-200 px-4 py-2 shadow-sm">
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        Available Courses
+      </span>
+      <span class="ml-2 text-sm font-bold text-indigo-600">
+        {{ coursesResource.value()?.length ?? 0 }}
+      </span>
+    </div>
+  </div>
+
+  @if (coursesResource.isLoading()) {
+
+    <!-- Loading State -->
+    <div class="rounded-2xl bg-white border border-slate-200 p-10 shadow-sm">
+      <div class="flex flex-col items-center justify-center text-center">
+
+        <div
+          class="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600">
+        </div>
+
+        <h3 class="text-base font-semibold text-slate-800">
+          Loading courses
+        </h3>
+
+        <p class="mt-1 text-sm text-slate-500">
+          Fetching courses from the server...
+        </p>
+
+      </div>
+    </div>
+
+  } @else if (coursesResource.error()) {
+
+    <!-- Error State -->
+    <div class="rounded-2xl border border-red-200 bg-red-50 p-6 shadow-sm">
+      <div class="flex items-start gap-4">
+
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100">
+          <svg
+            class="h-5 w-5 text-red-600"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01M10.29 3.86l-7.82 14a2 2 0 001.74 3h15.58a2 2 0 001.74-3l-7.82-14a2 2 0 00-3.42 0z" />
+          </svg>
+        </div>
+
+        <div>
+          <h3 class="font-semibold text-red-800">
+            Could not load courses
+          </h3>
+
+          <p class="mt-1 text-sm text-red-600">
+            Make sure your .NET API is running and try again.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+  } @else {
+
+    <!-- Course Grid -->
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+      @for (course of coursesResource.value()!; track course.id) {
+
+        <tms-course-card
+          [course]="course"
+          (enrollClicked)="handleEnroll($event)">
+        </tms-course-card>
+
+      } @empty {
+
+        <!-- Empty State -->
+        <div
+          class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+
+          <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100">
+            <svg
+              class="h-7 w-7 text-slate-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5S19.832 5.477 21 6.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+
+          <h3 class="mt-4 text-base font-semibold text-slate-800">
+            No courses available
+          </h3>
+
+          <p class="mt-1 text-sm text-slate-500">
+            No courses are available this term.
+          </p>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</section>
+
